@@ -1,0 +1,52 @@
+name: Render Pratfall Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 260
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Blender + ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender ffmpeg
+
+      - name: Read totalFrames from manifest
+        id: manifest
+        run: |
+          TOTAL=$(python3 -c "import json; print(json.load(open('manifest.json'))['totalFrames'])")
+          echo "totalFrames=$TOTAL" >> $GITHUB_OUTPUT
+
+      - name: Build Blender world
+        run: blender -b -P scripts/build_world.py -- --out scenes/world.blend
+
+      - name: Render all frames (absolute contiguous PNGs)
+        run: |
+          START=0
+          END=$(( ${{ steps.manifest.outputs.totalFrames }} - 1 ))
+          blender -b scenes/world.blend -P scripts/render_frames.py -- \
+            --start $START --end $END --out public/out
+
+      - name: Stitch verified video
+        run: python3 scripts/stitch.py --total ${{ steps.manifest.outputs.totalFrames }} \
+          --frames public/out --audio public/audio --out out/video.mp4
+
+      - name: QA gate
+        run: python3 scripts/qa.py --manifest manifest.json --out out/video.mp4
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-mp4
+          path: out/video.mp4

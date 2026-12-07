@@ -1,0 +1,24 @@
+{
+  "title": "The Pratfall Effect",
+  "topic": "Pratfall Effect",
+  "format": "vertical-1080x1920-60fps",
+  "language": "hinglish",
+  "targetDuration_sec": 31,
+  "beats": [
+    {"beat":"Hook","durationPct":23},
+    {"beat":"Setup","durationPct":17},
+    {"beat":"Value","durationPct":17},
+    {"beat":"Proof","durationPct":6},
+    {"beat":"Escalation","durationPct":6},
+    {"beat":"Twist","durationPct":20},
+    {"beat":"Resolution","durationPct":9},
+    {"beat":"CTA","durationPct":3}
+  ],
+  "payload": {
+    "mechanism": "When a competent person makes a small clumsy mistake (dropping coffee, tripping), their likability jumps ~30% because perfection creates distance and humanizes them.",
+    "number": "30%",
+    "consequence": "Trying to appear flawless makes people trust you less; admitting small mistakes makes you more likeable."
+  },
+  "antiFluff": ["you won't believe", "amazing", "let's dive in", "so that's how it works"],
+  "densityGoal": "2+ distinct facts per 10 seconds"
+}

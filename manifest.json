@@ -1,0 +1,16 @@
+{
+  "fps": 60,
+  "pad": 0.7,
+  "engine": "blender-cycles",
+  "voice": "pending-approval",
+  "totalFrames": 2508,
+  "scenes": [
+    {"id": "01-hook", "seconds": 4.5, "frames": 312, "caption": "Perfect Log Door Kyon Bhagte Hain?"},
+    {"id": "02-setup", "seconds": 5.2, "frames": 354, "caption": "Galti Na Karne Wale Log"},
+    {"id": "03-value", "seconds": 6.1, "frames": 408, "caption": "Pratfall Effect"},
+    {"id": "04-proof", "seconds": 5.5, "frames": 372, "caption": "Likability Jumps 30%"},
+    {"id": "05-escalation", "seconds": 4.8, "frames": 330, "caption": "Perfection Is Threatening"},
+    {"id": "06-twist", "seconds": 5.8, "frames": 390, "caption": "Only Works If Competent"},
+    {"id": "07-resolution", "seconds": 5.0, "frames": 342, "caption": "Humanity Is Your Superpower"}
+  ]
+}

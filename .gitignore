@@ -1,0 +1,8 @@
+# Blender generated files
+scenes/world.blend
+public/out/
+out/
+*.blend1
+
+# Runtime artifacts (secured after render)
+*.mp4
