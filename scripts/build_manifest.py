@@ -26,7 +26,7 @@ def main():
     ap.add_argument("--narration", default="narration.json")
     ap.add_argument("--out", default="manifest.json")
     ap.add_argument("--engine", default="piper")
-    ap.add_argument("--voice", default="pending-approval")
+    ap.add_argument("--voice", default="hi_IN-pratham-medium")
     args = ap.parse_args()
 
     with open(args.narration, encoding="utf-8") as fh:

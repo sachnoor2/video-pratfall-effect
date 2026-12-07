@@ -22,6 +22,28 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq blender ffmpeg
 
+      - name: Install Python packages (Piper TTS)
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install piper-tts
+
+      - name: Verify Blender version
+        run: blender --version
+
+      - name: Download free Piper Pratham model (on GitHub, no credits)
+        run: |
+          mkdir -p models public/audio
+          curl -fsSL -o models/hi_IN-pratham-medium.onnx \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx
+          curl -fsSL -o models/hi_IN-pratham-medium.onnx.json \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx.json
+
+      - name: Generate voice (Piper Pratham, free, on GitHub)
+        run: python3 scripts/generate_voice.py --model models/hi_IN-pratham-medium.onnx --out public/audio
+
+      - name: Build manifest from measured audio
+        run: python3 scripts/build_manifest.py --audio public/audio --narration narration.json --out manifest.json --engine piper --voice hi_IN-pratham-medium
+
       - name: Read totalFrames from manifest
         id: manifest
         run: |

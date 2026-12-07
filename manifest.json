@@ -1,8 +1,8 @@
 {
   "fps": 60,
   "pad": 0.7,
-  "engine": "blender-cycles",
-  "voice": "pending-approval",
+  "engine": "piper",
+  "voice": "hi_IN-pratham-medium",
   "totalFrames": 2508,
   "scenes": [
     {"id": "01-hook", "seconds": 4.5, "frames": 312, "caption": "Perfect Log Door Kyon Bhagte Hain?"},

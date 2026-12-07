@@ -26,7 +26,7 @@ brief.json ──► narration.json ──► voice WAVs ──► build_manifes
 
 ## Build Order
 
-1.  **Script & Voice** – Write `narration.json` in Hinglish (Hindi narration in Devanagari with accurate English science terms; Roman Hinglish captions). Confirm narrator with Rahul before production (no automatic approval). Generate production WAVs after confirmation.
+1.  **Script & Voice** – Write `narration.json` in Hinglish (Hindi narration in Devanagari with accurate English science terms; Roman Hinglish captions). Voice is generated with the free Piper Pratham model on the GitHub Actions runner (no credits, no approval gate): `python3 scripts/generate_voice.py`. WAVs are measured into `manifest.json`.
 2.  **Manifest** – Run `python3 scripts/build_manifest.py`. It measures every processed WAV and writes `frames = round((seconds + pad) * fps)` into `manifest.json`. Never type these numbers by hand.
 3.  **World** – Configure visual language in `world.json` (palette `#0E1117` navy, `#FDCB6E` gold, `#00CEC9` teal, `#E17055` coral, sets, cameras, lighting, character spec, props, simulations, fps). Then:
     ```bash
@@ -112,7 +112,7 @@ A key pasted into a document, PROGRESS.md, a workflow or a commit is already lea
 
 ## What Still Needs to Happen
 
-- **Voice approval** – Confirm narrator with Rahul; generate production WAVs
+- **Voice** – Generated with free Piper Pratham on the GitHub runner (no credits, no approval gate); `scripts/generate_voice.py`
 - **Actions render** – Dispatch the workflow; make repo public before, private after
 - **Visual QA** – Human review of one frame per scene (no clipped text, overlaps, .notdef boxes, literal escapes); verify joins; confirm motion carries across every cut
 - **Final thumbnail** – Polished 16:9 watermark-free image
@@ -126,6 +126,6 @@ A key pasted into a document, PROGRESS.md, a workflow or a commit is already lea
 5. Every shot hand-off: `cameraOut(N) == cameraIn(N+1)`; no shot at rest (one hard stop allowed on the twist).
 6. At least three simulation languages; none over ~35% of runtime.
 7. Every video ships a mechanism, a number and a consequence.
-8. Narration voice confirmed by Rahul before production.
+8. Voice generated with free Piper Pratham on the GitHub runner (no credits, no approval gate).
 9. Verify every frame index; open one frame per shot; ffprobe the MP4.
 10. Never claim a duration, stream, level or result that was not measured.

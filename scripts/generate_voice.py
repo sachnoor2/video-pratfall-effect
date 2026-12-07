@@ -1,0 +1,74 @@
+"""Generate Hinglish narration WAVs with the free Piper Pratham model on the GitHub runner.
+
+Runs strictly on GitHub Actions (ubuntu-latest): nothing here runs on the user's
+local machine or phone. Piper Pratham is a free downloadable model (no credits).
+
+    python3 scripts/generate_voice.py --model models/hi_IN-pratham-medium.onnx --out public/audio
+
+Writes one processed WAV per scene in narration.json: public/audio/<scene-id>.wav.
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# Pitch -2 semitones by resampling (atempo restores duration) + the documented chain.
+FILTER = (
+    "asetrate=48000*0.8908987,atempo=1.122462,"
+    "highpass=f=55,"
+    "equalizer=f=160:w=1.0:g=3,"
+    "equalizer=f=3300:w=1.4:g=-2.5,"
+    "treble=g=-3:f=6500,"
+    "acompressor=threshold=0.1:ratio=3:attack=10:release=200:makeup=1.5,"
+    "asoftclip=type=tanh:threshold=0.85,"
+    "aecho=0.9:0.85:41|73:0.13,"
+    "loudnorm=I=-18:TP=-1.5:LRA=11"
+)
+
+
+def run_piper(model, text, out_wav):
+    """Synthesise with Piper; try the CLI then the module entry point."""
+    for cmd in (
+        ["piper", "--model", model, "--output_file", out_wav],
+        ["python3", "-m", "piper", "--model", model, "--output_file", out_wav],
+    ):
+        try:
+            r = subprocess.run(cmd, input=text, text=True, capture_output=True)
+        except FileNotFoundError:
+            continue
+        if r.returncode == 0 and os.path.exists(out_wav) and os.path.getsize(out_wav) > 0:
+            return
+    raise SystemExit(f"piper synthesis failed for text: {text[:40]!r}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--model", default=os.path.join(ROOT, "models", "hi_IN-pratham-medium.onnx"))
+    ap.add_argument("--narration", default=os.path.join(ROOT, "narration.json"))
+    ap.add_argument("--out", default=os.path.join(ROOT, "public", "audio"))
+    args = ap.parse_args()
+
+    with open(args.narration, encoding="utf-8") as fh:
+        narration = json.load(fh)
+
+    os.makedirs(args.out, exist_ok=True)
+
+    for scene in narration["scenes"]:
+        sid = scene["id"]
+        text = scene["text"]
+        raw = os.path.join(tempfile.gettempdir(), f"{sid}.raw.wav")
+        processed = os.path.join(args.out, f"{sid}.wav")
+        run_piper(args.model, text, raw)
+        subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", FILTER, processed],
+            check=True,
+        )
+        print(f"generated {processed}")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

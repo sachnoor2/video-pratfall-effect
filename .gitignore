@@ -1,7 +1,9 @@
 # Blender generated files
 scenes/world.blend
 public/out/
+public/audio/
 out/
+models/
 *.blend1
 
 # Runtime artifacts (secured after render)
