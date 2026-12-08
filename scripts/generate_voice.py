@@ -25,7 +25,7 @@ FILTER = (
     "treble=g=-3:f=6500,"
     "acompressor=threshold=0.1:ratio=3:attack=10:release=200:makeup=1.5,"
     "asoftclip=type=tanh:threshold=0.85,"
-    "aecho=0.9:0.85:41|73:0.13,"
+    "aecho=0.9:0.85:41|73:0.13|0.09,"
     "loudnorm=I=-18:TP=-1.5:LRA=11"
 )
 
@@ -63,10 +63,16 @@ def main():
         raw = os.path.join(tempfile.gettempdir(), f"{sid}.raw.wav")
         processed = os.path.join(args.out, f"{sid}.wav")
         run_piper(args.model, text, raw)
-        subprocess.run(
+        proc = subprocess.run(
             ["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", FILTER, processed],
-            check=True,
+            capture_output=True,
+            text=True,
         )
+        if proc.returncode != 0:
+            raise SystemExit(
+                f"ffmpeg filter chain failed for {sid} (exit {proc.returncode}):\n"
+                f"filter={FILTER}\n{proc.stderr}"
+            )
         print(f"generated {processed}")
 
 
