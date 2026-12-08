@@ -50,11 +50,11 @@ jobs:
           TOTAL=$(python3 -c "import json; print(json.load(open('manifest.json'))['totalFrames'])")
           echo "totalFrames=$TOTAL" >> $GITHUB_OUTPUT
 
+      - name: Apply Blender 5 source compat
+        run: python3 scripts/blender5_compat.py
+
       - name: Build Blender world
-        run: |
-          # Blender 5 removed the `location` kwarg from the Rigify metarig operator.
-          sed -i 's/armature_human_metarig_add(location=(0, 0, 0))/armature_human_metarig_add()/' scripts/build_world.py
-          blender -b --python-exit-code 1 -P scripts/build_world.py -- --out scenes/world.blend
+        run: blender -b --python-exit-code 1 -P scripts/build_world.py -- --out scenes/world.blend
 
       - name: Render all frames (absolute contiguous PNGs)
         run: |
