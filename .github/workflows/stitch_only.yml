@@ -1,0 +1,70 @@
+name: Stitch From Rendered Frames
+
+# Reuses frames-* and build-inputs artifacts from an existing run, so a fix to
+# the assembly step does not cost another full render.
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Run id that holds frames-* and build-inputs artifacts
+        required: true
+      total:
+        description: Expected frame count
+        required: false
+        default: '1974'
+
+concurrency:
+  group: stitch-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stitch:
+    name: stitch + QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+
+      - name: Download build inputs from source run
+        uses: actions/download-artifact@v4
+        with:
+          name: build-inputs
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Download every frame shard from source run
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: public/out
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify contiguous frames
+        run: python3 scripts/verify_frames.py --dir public/out --total ${{ inputs.total }}
+
+      - name: Stitch verified video
+        run: |
+          python3 scripts/stitch.py \
+            --total ${{ inputs.total }} \
+            --frames public/out \
+            --audio public/audio \
+            --out out/video.mp4
+
+      - name: QA gate
+        run: python3 scripts/qa.py --manifest manifest.json --out out/video.mp4
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-mp4
+          path: out/video.mp4
