@@ -1,76 +1,143 @@
 name: Render Pratfall Video
 
+# Everything runs on GitHub-hosted runners. The ~2000-frame Cycles render is sharded
+# from a measured per-frame cost, because one job cannot fit it inside 6 hours.
+
 on:
   workflow_dispatch:
 
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  render:
+  prepare:
+    name: prepare
     runs-on: ubuntu-latest
-    timeout-minutes: 260
-
+    timeout-minutes: 90
+    outputs:
+      plan: ${{ steps.plan.outputs.plan }}
+      total: ${{ steps.manifest.outputs.total }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-
       - name: Install Blender + ffmpeg
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq blender ffmpeg
-
-      - name: Install Python packages (Piper TTS)
+      - name: Install Piper TTS
         run: |
           python3 -m pip install --upgrade pip
           python3 -m pip install piper-tts
-
-      - name: Verify Blender version
+      - name: Verify Blender
         run: blender --version
-
-      - name: Download free Piper Pratham model (on GitHub, no credits)
+      - name: Download free Piper Pratham model
         run: |
           mkdir -p models public/audio
           curl -fsSL -o models/hi_IN-pratham-medium.onnx \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx
           curl -fsSL -o models/hi_IN-pratham-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx.json
-
-      - name: Generate voice (Piper Pratham, free, on GitHub)
+      - name: Generate voice
         run: python3 scripts/generate_voice.py --model models/hi_IN-pratham-medium.onnx --out public/audio
-
       - name: Build manifest from measured audio
         run: python3 scripts/build_manifest.py --audio public/audio --narration narration.json --out manifest.json --engine piper --voice hi_IN-pratham-medium
-
-      - name: Read totalFrames from manifest
+      - name: Read totalFrames
         id: manifest
         run: |
           TOTAL=$(python3 -c "import json; print(json.load(open('manifest.json'))['totalFrames'])")
-          echo "totalFrames=$TOTAL" >> $GITHUB_OUTPUT
-
+          echo "total=$TOTAL" >> $GITHUB_OUTPUT
       - name: Apply Blender 5 source compat
         run: python3 scripts/blender5_compat.py
-
       - name: Build Blender world
         run: blender -b --python-exit-code 1 -P scripts/build_world.py -- --out scenes/world.blend
-
-      - name: Render all frames (absolute contiguous PNGs)
+      - name: Probe render cost (2 frames)
+        id: probe
         run: |
-          START=0
-          END=$(( ${{ steps.manifest.outputs.totalFrames }} - 1 ))
+          START=$(date +%s)
           blender -b --python-exit-code 1 scenes/world.blend -P scripts/render_frames.py -- \
-            --start $START --end $END --out public/out
+            --start 0 --end 1 --out /tmp/probe
+          END=$(date +%s)
+          echo "seconds=$(( END - START ))" >> $GITHUB_OUTPUT
+          echo "probe: $(( END - START ))s / 2 frames" >> $GITHUB_STEP_SUMMARY
+      - name: Plan shards
+        id: plan
+        run: |
+          PLAN=$(python3 scripts/plan_shards.py \
+            --probe "${{ steps.probe.outputs.seconds }}" --probe-frames 2 \
+            --total "${{ steps.manifest.outputs.total }}" --budget 8400 --max-shards 20)
+          echo "plan=$PLAN" >> $GITHUB_OUTPUT
+          echo "plan: $PLAN" >> $GITHUB_STEP_SUMMARY
+      - name: Upload build inputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-inputs
+          path: |
+            scenes/world.blend
+            manifest.json
+            narration.json
+            public/audio/
 
-      - name: Stitch verified video
-        run: python3 scripts/stitch.py --total ${{ steps.manifest.outputs.totalFrames }} \
+  render:
+    name: render shard ${{ matrix.shard.id }}
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 260
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.prepare.outputs.plan) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq blender
+      - name: Download build inputs
+        uses: actions/download-artifact@v4
+        with:
+          name: build-inputs
+      - name: Render frames ${{ matrix.shard.start }}..${{ matrix.shard.end }}
+        run: |
+          blender -b --python-exit-code 1 scenes/world.blend -P scripts/render_frames.py -- \
+            --start ${{ matrix.shard.start }} --end ${{ matrix.shard.end }} --out public/out
+      - name: Upload frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.shard.id }}
+          path: public/out/
+
+  finalize:
+    name: stitch + QA
+    needs: [prepare, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+      - name: Download build inputs
+        uses: actions/download-artifact@v4
+        with:
+          name: build-inputs
+      - name: Download frame shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: public/out
+      - name: Verify contiguous frames
+        run: python3 scripts/verify_frames.py --dir public/out --total ${{ needs.prepare.outputs.total }}
+      - name: Stitch video
+        run: python3 scripts/stitch.py --total ${{ needs.prepare.outputs.total }} \
           --frames public/out --audio public/audio --out out/video.mp4
-
       - name: QA gate
         run: python3 scripts/qa.py --manifest manifest.json --out out/video.mp4
-
-      - name: Upload artifact
+      - name: Upload video
         uses: actions/upload-artifact@v4
         with:
           name: video-mp4
