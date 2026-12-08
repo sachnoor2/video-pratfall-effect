@@ -1,0 +1,4 @@
+"""Build the single world.blend for the Pratfall Effect short.
+
+Runs on the GitHub runner only (blender -b). Nothing runs locally.
+"""
