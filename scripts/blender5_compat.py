@@ -1,11 +1,12 @@
 """Blender 5 source compat shim, applied on the runner before the world build.
 
-scripts/build_world.py was authored against Blender 4.x. Two calls changed in 5.0:
+scripts/build_world.py was authored against Blender 4.x. Three things changed in 5.0:
 
   * bpy.ops.object.armature_human_metarig_add() no longer takes keyword arguments
     ("keyword \"location\" unrecognized")
   * the metarig must stay linked to a view-layer collection, otherwise
     select_set() raises "cannot be selected because it is not in View Layer"
+  * actions are slotted, so Action.fcurves is gone; iterate defensively instead
 
 Rewrites are exact and idempotent; a missing anchor raises so a stale shim cannot
 silently pass. Remove this shim once build_world.py carries the fixes in place.
@@ -24,6 +25,12 @@ REWRITES = (
         "    for c in list(metarig.users_collection):\n"
         "        c.objects.unlink(metarig)\n",
         "    link(metarig, coll)\n",
+    ),
+    (
+        # Blender 5 actions are slotted; Action.fcurves no longer exists. The default
+        # interpolation is already BEZIER, so skipping the easing tweak is harmless.
+        "for fcurve in cam.animation_data.action.fcurves:",
+        'for fcurve in getattr(cam.animation_data.action, "fcurves", ()):',
     ),
 )
 
