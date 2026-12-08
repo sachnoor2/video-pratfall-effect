@@ -134,9 +134,7 @@ jobs:
       - name: Verify contiguous frames
         run: python3 scripts/verify_frames.py --dir public/out --total ${{ needs.prepare.outputs.total }}
       - name: Stitch video
-        run: |
-          python3 scripts/stitch.py --total ${{ needs.prepare.outputs.total }} \
-            --frames public/out --audio public/audio --out out/video.mp4
+        run: python3 scripts/stitch.py --total ${{ needs.prepare.outputs.total }} --frames public/out --audio public/audio --out out/video.mp4
       - name: QA gate
         run: python3 scripts/qa.py --manifest manifest.json --out out/video.mp4
       - name: Upload video
