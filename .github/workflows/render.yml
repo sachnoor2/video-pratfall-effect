@@ -67,7 +67,7 @@ jobs:
         run: |
           PLAN=$(python3 scripts/plan_shards.py \
             --probe "${{ steps.probe.outputs.seconds }}" --probe-frames 2 \
-            --total "${{ steps.manifest.outputs.total }}" --budget 8400 --max-shards 20)
+            --total "${{ steps.manifest.outputs.total }}" --budget 6000 --max-shards 64)
           echo "plan=$PLAN" >> $GITHUB_OUTPUT
           echo "plan: $PLAN" >> $GITHUB_STEP_SUMMARY
       - name: Upload build inputs
@@ -104,6 +104,7 @@ jobs:
           blender -b --python-exit-code 1 scenes/world.blend -P scripts/render_frames.py -- \
             --start ${{ matrix.shard.start }} --end ${{ matrix.shard.end }} --out public/out
       - name: Upload frames
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: frames-${{ matrix.shard.id }}
