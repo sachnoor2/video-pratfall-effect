@@ -1,8 +1,8 @@
 name: Preview Frames
 
 # Cheap visual check before a full render: builds the world, draws a few
-# half-resolution frames, and commits them to the branch preview-qa so the
-# stills can be opened outside Actions. No voice, no full render.
+# half-resolution frames, and commits them plus the build log to the branch
+# preview-qa. Runs even when an earlier step fails, so the error is readable.
 
 on:
   workflow_dispatch:
@@ -22,25 +22,34 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq blender ffmpeg
+          blender --version | head -1
 
       - name: Build Blender world
-        run: blender -b --python-exit-code 1 -P scripts/build_world.py -- --out scenes/world.blend --samples 16
-
-      - name: Render stills
+        continue-on-error: true
         run: |
           mkdir -p preview
+          blender -b --python-exit-code 1 -P scripts/build_world.py -- \
+            --out scenes/world.blend --samples 16 > preview/build.log 2>&1
+          echo "build exit: $?"
+          tail -40 preview/build.log
+
+      - name: Render stills
+        if: hashFiles('scenes/world.blend') != ''
+        continue-on-error: true
+        run: |
           for F in 60 240 500 1150 1500 1900 2450; do
             blender -b --python-exit-code 1 scenes/world.blend -P scripts/render_frames.py -- \
-              --start $F --end $F --out public/out --percent 50 --samples 16
-            cp public/out/frame_$(printf '%06d' $F).png preview/frame_$(printf '%06d' $F).png
+              --start $F --end $F --out public/out --percent 50 --samples 16 >> preview/render.log 2>&1
+            cp public/out/frame_$(printf '%06d' $F).png preview/frame_$(printf '%06d' $F).png || true
           done
           ls -la preview
 
       - name: Commit stills to preview-qa
+        if: always()
         run: |
           git config user.name "hidict-preview"
           git config user.email "actions@github.com"
           git checkout -B preview-qa
           git add -f preview
-          git commit -m "preview stills $(date -u +%H%M%S)"
+          git commit -m "preview stills $(date -u +%H%M%S)" || echo "nothing to commit"
           git push --force https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git preview-qa
