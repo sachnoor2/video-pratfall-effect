@@ -4,7 +4,7 @@ blender -b --python-exit-code 1 -P scripts/build_world.py -- --out scenes/world.
 
 What this file guarantees, because the first cut failed on all three:
 
-  * SETS   three dressed rooms at 0 m / 8 m / 16 m: boardroom, observation lab,
+  * SETS   three dressed rooms at 0 m / 20 m / 40 m: boardroom, observation lab,
            crowd room. Floors, walls, ceiling, window glow, furniture, props.
   * PERSON one 1.80 m character built from solid parts, skinned 1.0 to a hand
            built armature whose bone names come from world.json. No automatic
@@ -38,10 +38,12 @@ COLLECTIONS = (
 )
 
 # Where the character stands in each set, in world metres. Feet on Z = 0.
+# Each room is 14 x 10 m, so the origins must be at least 14 m apart. At 8 m
+# apart the rooms cut through each other and other walls stood inside the shots.
 SET_ANCHOR = {
     "SET_01_BOARDROOM": Vector((0.0, 0.0, 0.0)),
-    "SET_02_OBSERVATION": Vector((8.0, 0.0, 0.0)),
-    "SET_03_CUTAWAY": Vector((16.0, 0.0, 0.0)),
+    "SET_02_OBSERVATION": Vector((20.0, 0.0, 0.0)),
+    "SET_03_CUTAWAY": Vector((40.0, 0.0, 0.0)),
 }
 
 # One camera language for every set: position and aim are offsets from the
@@ -579,7 +581,7 @@ def build_lights(coll, world, anchors):
         aim = o + Vector((0.0, 0.0, 1.15))
         area(f"L_{tag}_key", 900.0, cfg["key"]["size_m"], "#FFF5E6",
              (o.x + 3.0, o.y + 2.4, 2.9), aim)
-        area(f"L_{tag}_fill", 220.0, 3.0, cfg["fill"]["color"],
+        area(f"L_{tag}_fill", 120.0, 3.0, cfg["fill"]["color"],
              (o.x - 4.0, o.y + 1.4, 2.2), aim)
         area(f"L_{tag}_rim", 420.0, 2.0, cfg["rim"]["color"],
              (o.x - 1.2, o.y - 3.4, 2.5), aim)
