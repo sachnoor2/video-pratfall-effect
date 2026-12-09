@@ -6,6 +6,7 @@ local machine or phone. Piper Pratham is a free downloadable model (no credits).
     python3 scripts/generate_voice.py --model models/hi_IN-pratham-medium.onnx --out public/audio
 
 Writes one processed WAV per scene in narration.json: public/audio/<scene-id>.wav.
+Speed is locked: narration.json lengthScale must be 1.0 or slower.
 """
 import argparse
 import json
@@ -30,11 +31,17 @@ FILTER = (
 )
 
 
-def run_piper(model, text, out_wav):
-    """Synthesise with Piper; try the CLI then the module entry point."""
+PRODUCTION_VOICE = "hi_IN-pratham-medium"
+MIN_LENGTH_SCALE = 1.0  # never speak faster than 1x; slower is allowed
+
+
+def run_piper(model, text, out_wav, length_scale):
+    """Synthesise with Piper at the given length scale (1.0 = 1x)."""
     for cmd in (
-        ["piper", "--model", model, "--output_file", out_wav],
-        ["python3", "-m", "piper", "--model", model, "--output_file", out_wav],
+        ["piper", "--model", model, "--length_scale", f"{length_scale:.2f}",
+         "--output_file", out_wav],
+        ["python3", "-m", "piper", "--model", model, "--length_scale", f"{length_scale:.2f}",
+         "--output_file", out_wav],
     ):
         try:
             r = subprocess.run(cmd, input=text, text=True, capture_output=True)
@@ -52,8 +59,23 @@ def main():
     ap.add_argument("--out", default=os.path.join(ROOT, "public", "audio"))
     args = ap.parse_args()
 
+    # Only the free Pratham Hindi medium model is allowed for production.
+    model_name = os.path.basename(args.model)
+    if model_name != f"{PRODUCTION_VOICE}.onnx":
+        raise SystemExit(
+            f"voice must be {PRODUCTION_VOICE}.onnx, got {model_name!r}"
+        )
+
     with open(args.narration, encoding="utf-8") as fh:
         narration = json.load(fh)
+
+    length_scale = float(narration.get("lengthScale", 1.0))
+    if length_scale < MIN_LENGTH_SCALE:
+        raise SystemExit(
+            f"lengthScale {length_scale} is faster than 1x; production narration is 1x "
+            f"or slower (>= {MIN_LENGTH_SCALE})"
+        )
+    print(f"voice={PRODUCTION_VOICE} length_scale={length_scale:.2f} (1.0 = 1x)")
 
     os.makedirs(args.out, exist_ok=True)
 
@@ -62,7 +84,7 @@ def main():
         text = scene["text"]
         raw = os.path.join(tempfile.gettempdir(), f"{sid}.raw.wav")
         processed = os.path.join(args.out, f"{sid}.wav")
-        run_piper(args.model, text, raw)
+        run_piper(args.model, text, raw, length_scale)
         proc = subprocess.run(
             ["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", FILTER, processed],
             capture_output=True,
