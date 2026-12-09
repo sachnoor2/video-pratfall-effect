@@ -468,6 +468,8 @@ def build_character(coll, mats, rig):
                                                 location=loc)
         obj = bpy.context.active_object
         obj.name = name
+        if isinstance(scale, (int, float)):
+            scale = (scale, scale, scale)  # a single size means a uniform ball
         obj.scale = scale
         bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         if kind == "sphere":
