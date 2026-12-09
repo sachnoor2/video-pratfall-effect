@@ -617,7 +617,6 @@ def animate_shots(shots, cams, rig, world):
     scene.frame_end = shots[-1]["end_frame"] + 1
     scene.render.fps = world["fps"]
 
-    carry = {}  # set_id -> {camera name: (loc, rot)} left by the previous shot
     for index, shot in enumerate(shots):
         set_id = shot.get("set_id")
         anchor = SET_ANCHOR[set_id]
@@ -628,25 +627,33 @@ def animate_shots(shots, cams, rig, world):
         rig.keyframe_insert("location", frame=start)
         rig.keyframe_insert("location", frame=end)
 
-        # camera: continue the previous shot's pose inside the same set, then push in
+        # camera: always the framing built for this camera in this set, then a
+        # short dolly toward the person. The aim never leaves the subject.
         cam_name = shot["start_camera"]
         cam = cams[cam_name]
-        loc0, rot0 = carry.get(set_id, {}).get(cam_name) or camera_transform(anchor, cam_name)
-        loc1, rot1 = camera_transform(anchor, cam_name)
-        push = Vector(loc1 - loc0) * 0.22
-        drift = Vector((0.04 * math.cos(index * 1.1), 0.0, 0.012 * math.sin(index * 0.9)))
-        locA = loc0 + drift
-        locB = loc1 + push + drift
+        loc0, rot0 = camera_transform(anchor, cam_name)
+        aim = anchor + Vector(CAMERA_RIG[cam_name]["aim"])
+        step = (aim - loc0).normalized() * (0.22 if index % 2 == 0 else 0.14)
+        sway = Vector((0.03 * math.cos(index * 1.1), 0.0, 0.02 * math.sin(index * 0.9)))
+        locA = loc0 + sway
+        locB = loc0 + step + sway
         cam.location = locA
         cam.rotation_euler = rot0
         cam.keyframe_insert("location", frame=start)
         cam.keyframe_insert("rotation_euler", frame=start)
         cam.location = locB
-        cam.rotation_euler = rot1
+        cam.rotation_euler = rot0
         cam.keyframe_insert("location", frame=end)
         cam.keyframe_insert("rotation_euler", frame=end)
-        carry.setdefault(set_id, {})[shot["end_camera"]] = (locB.copy(), rot1.copy())
-        carry.setdefault(set_id, {})[cam_name] = (locB.copy(), rot1.copy())
+
+        # the ending camera must hold its own framing, so the next shot starts there
+        end_cam = cams[shot["end_camera"]]
+        if end_cam is not cam:
+            eloc, erot = camera_transform(anchor, shot["end_camera"])
+            end_cam.location = eloc
+            end_cam.rotation_euler = erot
+            end_cam.keyframe_insert("location", frame=end)
+            end_cam.keyframe_insert("rotation_euler", frame=end)
 
         # performance
         key_pose(rig, shot["stateIn"], start)
