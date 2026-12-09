@@ -246,6 +246,7 @@ def build_materials(world):
         "coral-accent": material("coral-accent", p["coral"], 0.35, 0.0),
         "suit-charcoal": material("suit-charcoal", "#2A2E38", 0.6, 0.0),
         "shirt-ivory": material("shirt-ivory", "#E8E2D6", 0.5, 0.0),
+        "shirt-soft": material("shirt-soft", "#B9C6D6", 0.55, 0.0),
         "skin-warm": material("skin-warm", "#C68863", 0.45, 0.0, sss=0.06),
         "hair-dark": material("hair-dark", "#17120F", 0.5, 0.0),
         "chair-leather": material("chair-leather", "#343B49", 0.5, 0.0),
@@ -335,9 +336,9 @@ def build_set_boardroom(coll, mats, o):
         add_cube(coll, f"BR_table_leg_{i}", (o.x - 3.2 + dx, o.y - 0.4, 0.35),
                  (0.10, 0.9, 0.70), mats["gold-wood"])
     for i, dy in enumerate((-1.15, 0.35)):
-        add_cube(coll, f"BR_chair_seat_{i}", (o.x - 4.8, o.y + dy, 0.46), (0.58, 0.58, 0.10),
+        add_cube(coll, f"BR_chair_seat_{i}", (o.x - 4.6, o.y + dy, 0.46), (0.58, 0.58, 0.10),
                  mats["chair-leather"])
-        add_cube(coll, f"BR_chair_back_{i}", (o.x - 5.1, o.y + dy, 0.86), (0.10, 0.58, 0.70),
+        add_cube(coll, f"BR_chair_back_{i}", (o.x - 4.9, o.y + dy, 0.86), (0.10, 0.58, 0.70),
                  mats["chair-leather"])
     # coffee cup on a small side pedestal: the prop the film keeps pointing at
     add_cube(coll, "BR_pedestal", (o.x + 1.35, o.y - 0.15, 0.48), (0.42, 0.42, 0.96),
@@ -488,11 +489,11 @@ def build_character(coll, mats, rig):
         return obj
 
     # torso and head, facing +Y
-    part("CH_chest", "cube", (0, 0, 1.34), (0.44, 0.25, 0.42), "shirt-ivory", "DEF-chest")
-    part("CH_belly", "cube", (0, 0, 1.12), (0.36, 0.22, 0.26), "shirt-ivory", "DEF-spine")
+    part("CH_chest", "cube", (0, 0, 1.34), (0.36, 0.21, 0.42), "shirt-soft", "DEF-chest")
+    part("CH_belly", "cube", (0, 0, 1.12), (0.31, 0.19, 0.26), "shirt-soft", "DEF-spine")
     part("CH_hips", "cube", (0, 0, 0.96), (0.34, 0.22, 0.20), "suit-charcoal", "DEF-hips")
-    part("CH_shoulder_L", "sphere", (-0.20, 0, 1.47), 0.085, "shirt-ivory", "DEF-chest")
-    part("CH_shoulder_R", "sphere", (0.20, 0, 1.47), 0.085, "shirt-ivory", "DEF-chest")
+    part("CH_shoulder_L", "sphere", (-0.20, 0, 1.47), 0.085, "shirt-soft", "DEF-chest")
+    part("CH_shoulder_R", "sphere", (0.20, 0, 1.47), 0.085, "shirt-soft", "DEF-chest")
     part("CH_neck", "cylinder", (0, 0, 1.61), (0.045, 0.045, 0.09), "skin-warm", "DEF-neck")
     part("CH_head", "sphere", (0, 0, 1.72), 0.105, "skin-warm", "DEF-head")
     part("CH_face_scale", "sphere", (0, 0.012, 1.715), (0.102, 0.098, 0.118),
@@ -535,6 +536,14 @@ def build_character(coll, mats, rig):
     body.matrix_parent_inverse = Matrix.Identity(4)
     body.location = (0.0, 0.0, 0.0)
     body.rotation_euler = (0.0, 0.0, 0.0)
+
+    # the joined mesh keeps the parts' world coordinates; measure the lowest
+    # vertex and drop the whole mesh so the soles touch the floor at Z = 0
+    min_z = min(v.co.z for v in body.data.vertices)
+    if abs(min_z) > 1e-4:
+        for v in body.data.vertices:
+            v.co.z -= min_z
+    log(f"feet grounded: mesh moved {-min_z:+.3f} m so the soles touch Z = 0")
 
     missing = [g.name for g in body.vertex_groups if g.name not in rig.data.bones]
     if missing:
