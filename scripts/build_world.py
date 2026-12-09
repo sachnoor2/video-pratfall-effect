@@ -205,7 +205,8 @@ def move_to(obj, coll):
 # ---------------------------------------------------------------- materials
 
 
-def material(name, base_hex, roughness, metallic, transmission=0.0, sss=0.0, emission=None):
+def material(name, base_hex, roughness, metallic, transmission=0.0, sss=0.0, emission=None,
+             emission_strength=2.5):
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     bsdf = mat.node_tree.nodes.get("Principled BSDF")
@@ -226,7 +227,7 @@ def material(name, base_hex, roughness, metallic, transmission=0.0, sss=0.0, emi
         set_input("Subsurface Weight", "Subsurface", value=sss)
     if emission:
         set_input("Emission Color", "Emission", value=hex_to_rgba(emission))
-        set_input("Emission Strength", value=2.5)
+        set_input("Emission Strength", value=emission_strength)
     return mat
 
 
@@ -245,7 +246,8 @@ def build_materials(world):
         "hair-dark": material("hair-dark", "#17120F", 0.5, 0.0),
         "chair-leather": material("chair-leather", "#343B49", 0.5, 0.0),
         "screen-glow": material("screen-glow", "#0A3B3A", 0.25, 0.0, emission=p["teal"]),
-        "window-glow": material("window-glow", "#2B3A55", 0.2, 0.0, emission="#8FD8E8"),
+        "window-glow": material("window-glow", "#2B3A55", 0.2, 0.0, emission="#8FD8E8",
+                                emission_strength=1.1),
         "lamp-warm": material("lamp-warm", "#3A2A12", 0.3, 0.0, emission=p["gold"]),
         "plant-leaf": material("plant-leaf", "#2F6B4F", 0.6, 0.0),
     }
@@ -323,15 +325,15 @@ def build_shell(coll, mats, o, tag, width=14.0, depth=10.0, height=3.0):
 def build_set_boardroom(coll, mats, o):
     build_shell(coll, mats, o, "BR")
     # glass boardroom table to the camera's left, with two chairs
-    add_cube(coll, "BR_table_top", (o.x - 2.9, o.y - 0.4, 0.74), (3.2, 1.25, 0.08),
+    add_cube(coll, "BR_table_top", (o.x - 3.2, o.y - 0.4, 0.74), (2.6, 1.1, 0.08),
              mats["glass-table"])
-    for i, dx in enumerate((-1.3, 1.3)):
-        add_cube(coll, f"BR_table_leg_{i}", (o.x - 2.9 + dx, o.y - 0.4, 0.35),
-                 (0.10, 1.0, 0.70), mats["gold-wood"])
+    for i, dx in enumerate((-1.0, 1.0)):
+        add_cube(coll, f"BR_table_leg_{i}", (o.x - 3.2 + dx, o.y - 0.4, 0.35),
+                 (0.10, 0.9, 0.70), mats["gold-wood"])
     for i, dy in enumerate((-1.15, 0.35)):
-        add_cube(coll, f"BR_chair_seat_{i}", (o.x - 4.6, o.y + dy, 0.46), (0.58, 0.58, 0.10),
+        add_cube(coll, f"BR_chair_seat_{i}", (o.x - 4.8, o.y + dy, 0.46), (0.58, 0.58, 0.10),
                  mats["chair-leather"])
-        add_cube(coll, f"BR_chair_back_{i}", (o.x - 4.9, o.y + dy, 0.86), (0.10, 0.58, 0.70),
+        add_cube(coll, f"BR_chair_back_{i}", (o.x - 5.1, o.y + dy, 0.86), (0.10, 0.58, 0.70),
                  mats["chair-leather"])
     # coffee cup on a small side pedestal: the prop the film keeps pointing at
     add_cube(coll, "BR_pedestal", (o.x + 1.35, o.y - 0.15, 0.48), (0.42, 0.42, 0.96),
@@ -518,7 +520,9 @@ def build_character(coll, mats, rig):
     bpy.ops.object.join()
     body = bpy.context.active_object
     body.name = "CH_body"
-    bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+    # bake the part offsets into the mesh, then sit the body on the rig origin
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
+    body.location = (0.0, 0.0, 0.0)
 
     mod = body.modifiers.new("Armature", "ARMATURE")
     mod.object = rig
@@ -557,24 +561,26 @@ def key_pose(rig, pose_name, frame):
 def build_lights(coll, world, anchors):
     cfg = world["lighting"]
 
-    def area(name, energy, size, color_hex, loc, rot):
+    def area(name, energy, size, color_hex, loc, aim):
         data = bpy.data.lights.new(name=name, type="AREA")
         data.energy = energy
         data.size = size
         data.color = hex_to_rgba(color_hex)[:3]
         obj = bpy.data.objects.new(name=name, object_data=data)
         obj.location = loc
-        obj.rotation_euler = Euler(rot, "XYZ")
+        # aim the lamp at the person instead of guessing Euler angles
+        obj.rotation_euler = (aim - Vector(loc)).to_track_quat("-Z", "Y").to_euler()
         return link(obj, coll)
 
     for set_id, o in anchors.items():
         tag = set_id.split("_")[1]
-        area(f"L_{tag}_key", cfg["key"]["energy_w"], cfg["key"]["size_m"], "#FFF5E6",
-             (o.x + 3.2, o.y + 2.6, 2.9), (math.radians(58), 0, math.radians(140)))
-        area(f"L_{tag}_fill", cfg["fill"]["energy_w"], 3.0, cfg["fill"]["color"],
-             (o.x - 4.4, o.y + 1.0, 2.2), (math.radians(72), 0, math.radians(-60)))
-        area(f"L_{tag}_rim", cfg["rim"]["energy_w"], 2.0, cfg["rim"]["color"],
-             (o.x - 1.4, o.y - 3.2, 2.4), (math.radians(72), 0, math.radians(-150)))
+        aim = o + Vector((0.0, 0.0, 1.15))
+        area(f"L_{tag}_key", 900.0, cfg["key"]["size_m"], "#FFF5E6",
+             (o.x + 3.0, o.y + 2.4, 2.9), aim)
+        area(f"L_{tag}_fill", 220.0, 3.0, cfg["fill"]["color"],
+             (o.x - 4.0, o.y + 1.4, 2.2), aim)
+        area(f"L_{tag}_rim", 420.0, 2.0, cfg["rim"]["color"],
+             (o.x - 1.2, o.y - 3.4, 2.5), aim)
     log("built one key / fill / rim language in each of the three sets")
 
 
