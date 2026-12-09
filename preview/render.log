@@ -1,0 +1,49 @@
+00:00.204  blend            | Read blend: "/home/runner/work/video-pratfall-effect/video-pratfall-effect/scenes/world.blend"
+00:13.807  render           | Saved: 'public/out/frame_000060.png'
+[render_frames] frame 60 written
+[render_frames] range 60..60 complete
+Blender 5.0.1
+
+Blender quit
+00:00.198  blend            | Read blend: "/home/runner/work/video-pratfall-effect/video-pratfall-effect/scenes/world.blend"
+00:16.203  render           | Saved: 'public/out/frame_000240.png'
+[render_frames] frame 240 written
+[render_frames] range 240..240 complete
+Blender 5.0.1
+
+Blender quit
+00:00.198  blend            | Read blend: "/home/runner/work/video-pratfall-effect/video-pratfall-effect/scenes/world.blend"
+00:13.662  render           | Saved: 'public/out/frame_000500.png'
+[render_frames] frame 500 written
+[render_frames] range 500..500 complete
+Blender 5.0.1
+
+Blender quit
+00:00.199  blend            | Read blend: "/home/runner/work/video-pratfall-effect/video-pratfall-effect/scenes/world.blend"
+00:13.495  render           | Saved: 'public/out/frame_001150.png'
+[render_frames] frame 1150 written
+[render_frames] range 1150..1150 complete
+Blender 5.0.1
+
+Blender quit
+00:00.198  blend            | Read blend: "/home/runner/work/video-pratfall-effect/video-pratfall-effect/scenes/world.blend"
+00:13.000  render           | Saved: 'public/out/frame_001500.png'
+[render_frames] frame 1500 written
+[render_frames] range 1500..1500 complete
+Blender 5.0.1
+
+Blender quit
+00:00.197  blend            | Read blend: "/home/runner/work/video-pratfall-effect/video-pratfall-effect/scenes/world.blend"
+00:14.009  render           | Saved: 'public/out/frame_001900.png'
+[render_frames] frame 1900 written
+[render_frames] range 1900..1900 complete
+Blender 5.0.1
+
+Blender quit
+00:00.201  blend            | Read blend: "/home/runner/work/video-pratfall-effect/video-pratfall-effect/scenes/world.blend"
+00:12.970  render           | Saved: 'public/out/frame_002450.png'
+[render_frames] frame 2450 written
+[render_frames] range 2450..2450 complete
+Blender 5.0.1
+
+Blender quit

@@ -1,0 +1,19 @@
+/home/runner/work/video-pratfall-effect/video-pratfall-effect/scripts/build_world.py:179: DeprecationWarning: 'World.use_nodes' is expected to be removed in Blender 6.0
+  scene.world.use_nodes = True
+/home/runner/work/video-pratfall-effect/video-pratfall-effect/scripts/build_world.py:215: DeprecationWarning: 'Material.use_nodes' is expected to be removed in Blender 6.0
+  mat.use_nodes = True
+[build_world] built SET_01_BOARDROOM: room, window band, glass table, chairs, cup, plant
+[build_world] built SET_02_OBSERVATION: room, desk, three screens, rack, one-way band
+[build_world] built SET_03_CUTAWAY: room, five seated observers, low table, floor strips
+[build_world] character rig: 18 bones, anchor (0.0, 0.0, 0.0)
+[build_world] character: 2622 verts, 17 bone groups
+[build_world] built one key / fill / rim language in each of the three sets
+[build_world] animated 14 shots, frames 0..2507
+[build_world] ledger verified: contiguous frames, unbroken poses, cameras hand off inside a set
+[build_world] feet grounded: posed mesh lifted -0.242 m, dropped it back to Z = 0
+[build_world] person and set in frame for every shot; sets used: ['SET_01_BOARDROOM', 'SET_02_OBSERVATION', 'SET_03_CUTAWAY']
+Info: Saved as "world.blend"
+[build_world] saved scenes/world.blend (frames 0..2507, 1080x1920 @ 60 fps, 16 samples)
+Blender 5.0.1
+
+Blender quit

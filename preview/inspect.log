@@ -1,0 +1,53 @@
+00:00.197  blend            | Read blend: "/home/runner/work/video-pratfall-effect/video-pratfall-effect/scenes/world.blend"
+[inspect] collection CAMERAS: 4 objects
+[inspect] collection CHARACTERS: 2 objects
+[inspect] collection FX: 2 objects
+[inspect] collection LIGHTS: 9 objects
+[inspect] collection PROPS: 0 objects
+[inspect] collection SET_01_BOARDROOM: 28 objects
+[inspect] collection SET_02_OBSERVATION: 28 objects
+[inspect] collection SET_03_CUTAWAY: 44 objects
+[inspect] body verts=2622 groups=17 modifiers=['ARMATURE']
+[inspect] frame 60 shot=01-hook-a set=SET_01_BOARDROOM cam=cam-wide cam_at=(0.32,3.33,1.59) aim3m=(0.06,0.36,1.20) body_x=(-0.28..0.54) body_y=(-0.85..0.30) body_z=(0.06..1.69)
+[inspect]   ray +0.0,+0.0 -> CH_body at 3.24 m
+[inspect]   ray -0.5,+0.5 -> BR_wall_front at 8.35 m
+[inspect]   ray +0.5,+0.5 -> BR_wall_front at 8.60 m
+[inspect]   ray -0.5,-0.5 -> BR_floor at 3.93 m
+[inspect]   ray +0.5,-0.5 -> BR_floor at 3.93 m
+[inspect] frame 240 shot=01-hook-b set=SET_01_BOARDROOM cam=cam-action cam_at=(0.93,2.03,1.50) aim3m=(-0.29,-0.66,0.99) body_x=(-0.28..0.54) body_y=(-0.89..0.30) body_z=(0.06..1.61)
+[inspect]   ray +0.0,+0.0 -> CH_body at 2.10 m
+[inspect]   ray -0.5,+0.5 -> BR_window at 7.20 m
+[inspect]   ray +0.5,+0.5 -> BR_window at 7.95 m
+[inspect]   ray -0.5,-0.5 -> CH_body at 2.80 m
+[inspect]   ray +0.5,-0.5 -> BR_floor at 4.19 m
+[inspect] frame 500 shot=02-setup-b set=SET_01_BOARDROOM cam=cam-action cam_at=(0.91,2.10,1.51) aim3m=(-0.31,-0.59,1.00) body_x=(-0.28..0.54) body_y=(-0.81..0.30) body_z=(0.06..1.71)
+[inspect]   ray +0.0,+0.0 -> CH_body at 2.16 m
+[inspect]   ray -0.5,+0.5 -> BR_window at 7.27 m
+[inspect]   ray +0.5,+0.5 -> BR_window at 8.03 m
+[inspect]   ray -0.5,-0.5 -> BR_floor at 4.20 m
+[inspect]   ray +0.5,-0.5 -> BR_floor at 4.20 m
+[inspect] frame 1150 shot=04-proof-a set=SET_01_BOARDROOM cam=cam-action cam_at=(0.95,2.03,1.45) aim3m=(-0.27,-0.67,0.94) body_x=(-0.37..0.28) body_y=(-0.80..0.30) body_z=(0.06..1.59)
+[inspect]   ray +0.0,+0.0 -> CH_body at 2.07 m
+[inspect]   ray -0.5,+0.5 -> BR_window at 7.19 m
+[inspect]   ray +0.5,+0.5 -> BR_window at 7.95 m
+[inspect]   ray -0.5,-0.5 -> BR_floor at 4.06 m
+[inspect]   ray +0.5,-0.5 -> BR_floor at 4.06 m
+[inspect] frame 1500 shot=05-escalation-a set=SET_02_OBSERVATION cam=cam-pov cam_at=(18.08,2.85,1.73) aim3m=(19.70,0.38,1.24) body_x=(19.69..20.36) body_y=(-0.79..0.30) body_z=(0.06..1.61)
+[inspect]   ray +0.0,+0.0 -> CH_body at 3.28 m
+[inspect]   ray -0.5,+0.5 -> OB_ceiling at 7.64 m
+[inspect]   ray +0.5,+0.5 -> OB_ceiling at 7.64 m
+[inspect]   ray -0.5,-0.5 -> OB_floor at 3.69 m
+[inspect]   ray +0.5,-0.5 -> OB_floor at 3.69 m
+[inspect] frame 1900 shot=06-twist-a set=SET_03_CUTAWAY cam=cam-action cam_at=(40.89,1.96,1.48) aim3m=(39.67,-0.73,0.97) body_x=(39.72..40.28) body_y=(-0.28..0.65) body_z=(0.08..1.54)
+[inspect]   ray +0.0,+0.0 -> CH_body at 1.71 m
+[inspect]   ray -0.5,+0.5 -> CU_window at 7.12 m
+[inspect]   ray +0.5,+0.5 -> CU_window at 7.87 m
+[inspect]   ray -0.5,-0.5 -> CU_floor at 4.13 m
+[inspect]   ray +0.5,-0.5 -> CH_body at 1.74 m
+[inspect] frame 2450 shot=07-resolution-b set=SET_01_BOARDROOM cam=cam-wide cam_at=(0.28,3.30,1.57) aim3m=(0.02,0.34,1.18) body_x=(-0.28..0.28) body_y=(-0.59..0.28) body_z=(-0.03..1.59)
+[inspect]   ray +0.0,+0.0 -> CH_body at 3.20 m
+[inspect]   ray -0.5,+0.5 -> BR_wall_front at 8.32 m
+[inspect]   ray +0.5,+0.5 -> BR_wall_front at 8.57 m
+[inspect]   ray -0.5,-0.5 -> BR_floor at 3.87 m
+[inspect]   ray +0.5,-0.5 -> BR_floor at 3.87 m
+Blender 5.0.1
