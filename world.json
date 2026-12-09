@@ -6,7 +6,7 @@
   "units": "metric",
   "up_axis": "+Z",
   "engine": "CYCLES",
-  "samples": 56,
+  "samples": 32,
   "denoise": true,
   "color_management": {
     "view_transform": "AgX",
@@ -25,31 +25,32 @@
     {
       "id": "SET_01_BOARDROOM",
       "origin": [0, 0, 0],
-      "note": "Executive boardroom: long glass table, leather chairs, one wall of windows. Subject stands at the head of the table.",
-      "scale_reference": "1.8 m character, 0.75 m table height, 3.0 m ceiling"
+      "note": "Executive boardroom: 14x10x3 m room, lit window band on the front wall, glass table with two leather chairs, side pedestal with the coffee cup, corner plant. The subject stands at the room centre, 1.5 m from the near wall.",
+      "scale_reference": "1.80 m character, 0.74 m table height, 3.0 m ceiling"
     },
     {
       "id": "SET_02_OBSERVATION",
       "origin": [8, 0, 0],
-      "note": "Psychology observation lab across the corridor: one-way glass wall, monitors on the back wall, control desk.",
-      "scale_reference": "2.7 m ceiling, 1.2 m desk, 14 m room run"
+      "note": "Psychology observation lab: same room shell, control desk with three glowing monitors on the left wall, equipment rack on the right, cable trough and teal one-way band on the front wall.",
+      "scale_reference": "1.80 m character, 0.74 m desk, 3.0 m ceiling"
     },
     {
       "id": "SET_03_CUTAWAY",
       "origin": [16, 0, 0],
-      "note": "Cutaway of the reacting crowd: five seated observers at a low table, lit from behind the head of the subject. Used for the likability proof.",
-      "scale_reference": "1.8 m standing subject, 1.2 m seated eyeline"
+      "note": "Crowd room: same room shell, five seated observers on chairs behind the subject with heads and torsos, low round table, warm floor strips. The crowd faces the subject and the camera.",
+      "scale_reference": "1.80 m standing subject, 1.24 m seated eyeline"
     }
   ],
   "route": [
-    "SET_01_BOARDROOM -> SET_02_OBSERVATION: camera travels the corridor gap at X=4 m through the doorway, no cut to a new file",
-    "SET_02_OBSERVATION -> SET_03_CUTAWAY: scale dive through the one-way glass into the observers' eyeline"
+    "SET_01_BOARDROOM -> SET_02_OBSERVATION: hard cut on the proof beat",
+    "SET_02_OBSERVATION -> SET_03_CUTAWAY: hard cut on the twist",
+    "SET_03_CUTAWAY -> SET_01_BOARDROOM: hard cut on the resolution"
   ],
   "cameras": [
-    {"name": "cam-wide", "lens_mm": 35, "height_m": 1.55, "job": "establish set, reveal scale"},
-    {"name": "cam-action", "lens_mm": 50, "height_m": 1.45, "job": "the fall, the spill, the reaction"},
-    {"name": "cam-macro", "lens_mm": 85, "height_m": 1.20, "job": "tilt on the face, hand, shoulder"},
-    {"name": "cam-pov", "lens_mm": 28, "height_m": 1.65, "job": "subject eyeline to the crowd"}
+    {"name": "cam-wide", "lens_mm": 35, "height_m": 1.72, "offset_m": [0.25, 4.3], "job": "establish the room around the person"},
+    {"name": "cam-action", "lens_mm": 50, "height_m": 1.52, "offset_m": [1.15, 2.25], "job": "the fall, the spill, the reaction"},
+    {"name": "cam-macro", "lens_mm": 85, "height_m": 1.62, "offset_m": [0.5, 1.55], "job": "face close-up, hand, shoulder"},
+    {"name": "cam-pov", "lens_mm": 28, "height_m": 1.78, "offset_m": [-2.1, 3.1], "job": "wide over the room from the side"}
   ],
   "lighting": {
     "key": {"type": "AREA", "azimuth_deg": 45, "elevation_deg": 38, "kelvin": 5600, "size_m": 2.4, "energy_w": 420},
@@ -59,8 +60,9 @@
   },
   "character": {
     "name": "Rahul-sujet",
-    "height_m": 1.78,
-    "rig": "rigify-humanoid-metarig",
+    "height_m": 1.8,
+    "rig": "custom-humanoid-def-armature",
+    "skin": "solid parts, each part weighted 1.0 to one DEF bone",
     "orientation": "+Y facing, feet on Z=0, one armature, root at origin",
     "materials": ["suit-charcoal", "shirt-ivory", "skin-warm", "hair-dark"],
     "bones_required": ["DEF-spine", "DEF-upper_arm.L", "DEF-upper_arm.R", "DEF-thigh.L", "DEF-thigh.R", "DEF-hand.L", "DEF-hand.R"]
@@ -70,16 +72,18 @@
     "glass-table",
     "conference-chair",
     "clipboard",
-    "monitor-on-stand"
+    "monitor-on-stand",
+    "plant",
+    "equipment-rack"
   ],
   "simulations": {
     "allowed": ["rigidbody", "fluid", "cloth", "particles", "softbody", "procedural", "none"],
     "rule": "at least three distinct types per film, none over ~35% of runtime"
   },
   "materials": {
-    "glass-table": {"roughness": 0.04, "metallic": 0.0, "transmission": 0.85, "ior": 1.45},
-    "suit-charcoal": {"roughness": 0.62, "metallic": 0.0},
-    "skin-warm": {"roughness": 0.48, "metallic": 0.0, "sss": 0.08},
+    "glass-table": {"roughness": 0.10, "metallic": 0.0},
+    "suit-charcoal": {"roughness": 0.60, "metallic": 0.0},
+    "skin-warm": {"roughness": 0.45, "metallic": 0.0, "sss": 0.06},
     "wall-matte": {"roughness": 0.9, "metallic": 0.0}
   }
 }
