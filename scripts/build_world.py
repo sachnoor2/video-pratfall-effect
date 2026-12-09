@@ -47,10 +47,10 @@ SET_ANCHOR = {
 # One camera language for every set: position and aim are offsets from the
 # character anchor, so a camera always looks at the person from inside the room.
 CAMERA_RIG = {
-    "cam-wide": {"lens": 35, "loc": (0.25, 4.30, 1.72), "aim": (0.0, 0.0, 1.00)},
-    "cam-action": {"lens": 50, "loc": (1.15, 2.25, 1.52), "aim": (-0.05, 0.0, 1.05)},
-    "cam-macro": {"lens": 85, "loc": (0.50, 1.55, 1.62), "aim": (0.0, 0.0, 1.62)},
-    "cam-pov": {"lens": 28, "loc": (-2.10, 3.10, 1.78), "aim": (0.0, 0.0, 1.15)},
+    "cam-wide": {"lens": 30, "loc": (0.30, 3.40, 1.60), "aim": (0.0, 0.0, 1.15)},
+    "cam-action": {"lens": 45, "loc": (0.95, 2.10, 1.50), "aim": (0.0, 0.0, 1.10)},
+    "cam-macro": {"lens": 85, "loc": (0.35, 1.30, 1.62), "aim": (0.0, 0.0, 1.66)},
+    "cam-pov": {"lens": 26, "loc": (-1.90, 2.90, 1.72), "aim": (0.0, 0.0, 1.15)},
 }
 
 # name -> (rotation in degrees per bone, root drop in metres)
@@ -122,11 +122,13 @@ def load_json(name):
 
 
 def clear_generated():
+    # The startup file ships a default cube, lamp and camera. They sit on the
+    # world origin, which is where SET_01 and the actor stand, so they would
+    # block every boardroom shot. Wipe every object, then rebuild.
+    for obj in list(bpy.data.objects):
+        bpy.data.objects.remove(obj, do_unlink=True)
     for coll in list(bpy.data.collections):
-        if coll.name in COLLECTIONS:
-            for obj in list(coll.objects):
-                bpy.data.objects.remove(obj, do_unlink=True)
-            bpy.data.collections.remove(coll)
+        bpy.data.collections.remove(coll)
     for datablock in (bpy.data.meshes, bpy.data.materials, bpy.data.lights,
                       bpy.data.cameras, bpy.data.armatures, bpy.data.curves):
         for item in list(datablock):
