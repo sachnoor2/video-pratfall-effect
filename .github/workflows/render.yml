@@ -40,7 +40,7 @@ jobs:
             https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx
           curl -fsSL -o models/hi_IN-pratham-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/hi/hi_IN/pratham/medium/hi_IN-pratham-medium.onnx.json
-      - name: Generate voice
+      - name: Generate voice at 1x
         run: python3 scripts/generate_voice.py --model models/hi_IN-pratham-medium.onnx --out public/audio
       - name: Build manifest from measured audio
         run: python3 scripts/build_manifest.py --audio public/audio --narration narration.json --out manifest.json --engine piper --voice hi_IN-pratham-medium
@@ -49,8 +49,6 @@ jobs:
         run: |
           TOTAL=$(python3 -c "import json; print(json.load(open('manifest.json'))['totalFrames'])")
           echo "total=$TOTAL" >> $GITHUB_OUTPUT
-      - name: Apply Blender 5 source compat
-        run: python3 scripts/blender5_compat.py
       - name: Build Blender world
         run: blender -b --python-exit-code 1 -P scripts/build_world.py -- --out scenes/world.blend
       - name: Probe render cost (2 frames)
