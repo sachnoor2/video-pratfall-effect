@@ -1,7 +1,7 @@
 name: Preview Frames
 
 # Cheap visual check before a full render: builds the world, draws a few
-# half-resolution frames, and commits them plus the build log to the branch
+# half-resolution frames, and commits them plus the logs to the branch
 # preview-qa. Runs even when an earlier step fails, so the error is readable.
 
 on:
@@ -32,6 +32,14 @@ jobs:
             --out scenes/world.blend --samples 16 > preview/build.log 2>&1
           echo "build exit: $?"
           tail -40 preview/build.log
+
+      - name: Inspect world facts
+        if: hashFiles('scenes/world.blend') != ''
+        continue-on-error: true
+        run: |
+          blender -b scenes/world.blend -P scripts/inspect_world.py \
+            > preview/inspect.log 2>&1 || true
+          grep inspect preview/inspect.log | grep -v "^Blender" || tail -5 preview/inspect.log
 
       - name: Render stills
         if: hashFiles('scenes/world.blend') != ''
